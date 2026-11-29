@@ -87,10 +87,10 @@ def analyze_weekly_selling(df: pd.DataFrame, top_n: int = 10) -> str:
     flat_count = int((total == 0).sum())
 
     # 各分類排行
-    foreign_sell = data.nsmallest(top_n, "foreign")
-    trust_sell = data.nsmallest(top_n, "trust")
-    total_sell = data.nsmallest(top_n, "total")
-    total_buy = data.nlargest(top_n, "total")
+    foreign_sell = data[data["foreign"] < 0].nsmallest(top_n, "foreign")
+    trust_sell = data[data["trust"] < 0].nsmallest(top_n, "trust")
+    total_sell = data[data["total"] < 0].nsmallest(top_n, "total")
+    total_buy = data[data["total"] > 0].nlargest(top_n, "total")
 
     # 外資、投信都賣超
     foreign_trust_sell = data[(foreign < 0) & (trust < 0)].nsmallest(top_n, "total")
@@ -107,7 +107,7 @@ def analyze_weekly_selling(df: pd.DataFrame, top_n: int = 10) -> str:
     split_view["disagreement"] = (foreign - trust).abs()
     split_view = split_view.nlargest(top_n, "disagreement")
 
-    def render_rows(frame, value_cols):
+    def render_rows(frame, value_cols, absolute=False):
         if frame.empty:
             return ["• 無符合標的"]
         lines = []
@@ -115,7 +115,7 @@ def analyze_weekly_selling(df: pd.DataFrame, top_n: int = 10) -> str:
             code = html.escape(str(row["code"]))
             name = html.escape(str(row["name"]))
             details = " / ".join(
-                f"{label} {format_lots(row[col])} 張"
+                f"{label} {format_lots(abs(row[col]) if absolute else row[col])} 張"
                 for label, col in value_cols
             )
             lines.append(f"• <code>{code}</code> {name}：{details}")
@@ -128,16 +128,16 @@ def analyze_weekly_selling(df: pd.DataFrame, top_n: int = 10) -> str:
         f"市場廣度（三大法人合計）：買超 {buy_count} 檔／賣超 {sell_count} 檔／持平 {flat_count} 檔",
         "",
         "🩸 <b>三大法人合計賣超 Top：</b>",
-        *render_rows(total_sell, [("合計", "total")]),
+        *render_rows(total_sell, [("合計", "total")], absolute=True),
         "",
         "🟢 <b>三大法人合計買超 Top：</b>",
         *render_rows(total_buy, [("合計", "total")]),
         "",
         "🌍 <b>外資賣超 Top：</b>",
-        *render_rows(foreign_sell, [("外資", "foreign")]),
+        *render_rows(foreign_sell, [("外資", "foreign")], absolute=True),
         "",
         "🏦 <b>投信賣超 Top：</b>",
-        *render_rows(trust_sell, [("投信", "trust")]),
+        *render_rows(trust_sell, [("投信", "trust")], absolute=True),
         "",
         "⚠️ <b>外資與投信同步賣超：</b>",
         *render_rows(

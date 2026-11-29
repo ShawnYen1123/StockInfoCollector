@@ -63,7 +63,7 @@ def analyze_t86(df: pd.DataFrame) -> str:
 
     lines.append("\n🔴 <b>外資賣超 Top 5：</b>")
     for _, r in foreign_sell.iterrows():
-        lines.append(f"• <code>{r['code']}</code> {r['name']}: {r['foreign']:,} 張")
+        lines.append(f"• <code>{r['code']}</code> {r['name']}: {abs(r['foreign']):,} 張")
 
     lines.append("\n🟢 <b>投信買超 Top 5：</b>")
     for _, r in trust_buy.iterrows():
@@ -71,7 +71,7 @@ def analyze_t86(df: pd.DataFrame) -> str:
 
     lines.append("\n🔴 <b>投信賣超 Top 5：</b>")
     for _, r in trust_sell.iterrows():
-        lines.append(f"• <code>{r['code']}</code> {r['name']}: {r['trust']:,} 張")
+        lines.append(f"• <code>{r['code']}</code> {r['name']}: {abs(r['trust']):,} 張")
 
     if not sync_buy.empty:
         lines.append("\n⭐ <b>外資+投信 聯手買超：</b>")
