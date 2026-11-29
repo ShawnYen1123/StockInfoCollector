@@ -2,6 +2,7 @@ import html
 import logging
 import os
 import re
+import time
 
 import httpx2
 from dotenv import load_dotenv
@@ -12,7 +13,38 @@ from google.genai._interactions_errors import GeminiNextGenAPIClientError
 load_dotenv()
 
 logger = logging.getLogger(__name__)
-DEFAULT_MODEL = "gemini-4-hydrogen"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+MAX_ATTEMPTS = 3
+
+
+def _is_retryable(exc: Exception) -> bool:
+    return (
+        isinstance(exc, httpx2.HTTPError)
+        or getattr(exc, "status_code", None) in RETRYABLE_STATUS_CODES
+    )
+
+
+def _generate_summary(client, model: str, prompt: str):
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            return client.interactions.create(
+                model=model,
+                input=prompt,
+                store=False,
+            )
+        except (GeminiNextGenAPIClientError, httpx2.HTTPError) as exc:
+            if not _is_retryable(exc) or attempt == MAX_ATTEMPTS - 1:
+                raise
+
+            delay = 2 ** attempt
+            logger.warning(
+                "Gemini model %s failed (%s); retrying in %s seconds.",
+                model,
+                exc,
+                delay,
+            )
+            time.sleep(delay)
 
 
 def append_gemini_summary(report: str) -> str:
@@ -34,11 +66,7 @@ def append_gemini_summary(report: str) -> str:
 
     client = genai.Client(api_key=api_key)
     try:
-        response = client.interactions.create(
-            model=model,
-            input=prompt,
-            store=False,
-        )
+        response = _generate_summary(client, model, prompt)
     except (GeminiNextGenAPIClientError, httpx2.HTTPError) as exc:
         logger.warning(
             "Gemini summary request failed (%s); sending the report without an AI summary.",

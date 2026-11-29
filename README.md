@@ -51,8 +51,8 @@ python -m pip install -r requirements.txt
 TELEGRAM_BOT_TOKEN=你的_Telegram_Bot_Token
 TELEGRAM_CHAT_ID=你的_Telegram_Chat_ID
 GEMINI_API_KEY=你的_Gemini_API_Key
-# 選用；預設使用 gemini-4-hydrogen
-GEMINI_MODEL=gemini-4-hydrogen
+# 選用；預設使用 gemini-3.5-flash-lite
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 請勿將 `.env` 或真實憑證提交至 Git；`.env` 已列入 `.gitignore`。
