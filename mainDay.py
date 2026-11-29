@@ -1,5 +1,6 @@
 from twseDay import fetch_t86
 from analyzerDay import analyze_t86
+from gemini_summary import append_gemini_summary
 from notifier import send_telegram
 
 def main():
@@ -11,7 +12,7 @@ def main():
         return
 
     print("🔍 [Step 2] 分析籌碼指標...")
-    report_message = analyze_t86(raw_df)
+    report_message = append_gemini_summary(analyze_t86(raw_df))
 
     print("📢 [Step 3] 推播到 Telegram...")
     send_telegram(report_message)

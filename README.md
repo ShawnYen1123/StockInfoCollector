@@ -6,6 +6,7 @@
 
 - **法人籌碼日報**：列出外資與投信買超、賣超排行各 Top 5，以及外資與投信同步買超個股。
 - **法人週賣超報告**：列出外資與投信週賣超 Top 10，以及外資與投信同步賣超個股。
+- **Gemini 報告摘要**：設定 Gemini API key 後，為日報與週報附上繁體中文摘要；未設定或 API 暫時失敗時，仍會傳送原報告。
 - **Telegram 推播**：以 HTML 格式將整理後的報告傳送至指定聊天對象。
 - **個股篩選與單位轉換**：保留四位數純數字股票代號，並將股數換算為張數（1 張 = 1,000 股）。
 
@@ -19,6 +20,7 @@
 | `twseWeek.py` | 抓取 TWSE TWT54U 三大法人買賣超週報 |
 | `analyzerDay.py` | 清理日報資料並產生分析訊息 |
 | `analyzerWeek.py` | 清理週報資料並產生分析訊息 |
+| `gemini_summary.py` | 呼叫 Gemini 為日報與週報產生摘要 |
 | `notifier.py` | 將報告傳送至 Telegram |
 | `requirements.txt` | Python 套件清單 |
 | `.github/workflows/daily-report.yml` | GitHub Actions 日報 workflow |
@@ -29,6 +31,7 @@
 - Python
 - Telegram Bot Token
 - Telegram Chat ID
+- Gemini API key（選用；免費方案可能會使用提交內容改善 Google 產品）
 
 ## 安裝
 
@@ -47,9 +50,13 @@ python -m pip install -r requirements.txt
 ```env
 TELEGRAM_BOT_TOKEN=你的_Telegram_Bot_Token
 TELEGRAM_CHAT_ID=你的_Telegram_Chat_ID
+GEMINI_API_KEY=你的_Gemini_API_Key
+# 選用；預設使用 gemini-4-hydrogen
+GEMINI_MODEL=gemini-4-hydrogen
 ```
 
 請勿將 `.env` 或真實憑證提交至 Git；`.env` 已列入 `.gitignore`。
+Gemini API key 可在 [Google AI Studio](https://aistudio.google.com/apikey) 建立。免費方案有用量限制，且提交內容可能用於改善 Google 產品；請勿傳送機密資料。
 
 ## 本機執行
 
@@ -75,12 +82,13 @@ python mainWeek.py
 
 ### 2. 設定 Telegram Secrets
 
-在 GitHub repository 開啟 **Settings → Secrets and variables → Actions → New repository secret**，新增：
+在 GitHub repository 開啟 **Settings → Secrets and variables → Actions → New repository secret**，新增以下 secrets：
 
 - `TELEGRAM_BOT_TOKEN`：Telegram Bot Token
 - `TELEGRAM_CHAT_ID`：接收報告的 Chat ID
+- `GEMINI_API_KEY`：Gemini API key（選用；未設定時仍會推送不含 AI 摘要的報告）
 
-Workflow 會將這兩個 Secrets 傳給程式，不需要在 GitHub Actions 使用 `.env` 檔案。
+Workflow 會將 Secrets 傳給程式，不需要在 GitHub Actions 使用 `.env` 檔案。
 
 ### 3. 建立 GitHub API Token
 
