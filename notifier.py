@@ -25,6 +25,10 @@ def send_telegram(message: str) -> bool:
         resp.raise_for_status()
         print("✅ Telegram 訊息推播成功！")
         return True
-    except Exception as e:
-        print(f"❌ Telegram 發送失敗: {e}")
+    except requests.exceptions.RequestException as exc:
+        status_code = exc.response.status_code if exc.response is not None else "未取得"
+        print(
+            "❌ Telegram 發送失敗"
+            f"（{type(exc).__name__}，HTTP {status_code}）。"
+        )
         return False
