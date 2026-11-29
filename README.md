@@ -76,6 +76,8 @@ python mainWeek.py
 
 專案提供兩個透過 `workflow_dispatch` 啟動的 GitHub Actions workflow。排程由 cron.org 負責，GitHub Actions 不會自行定時執行。
 
+執行日報 workflow 時，可在 **Run workflow** 表單填入 `report_date`（`YYYYMMDD`，例如 `20261127`）測試指定交易日；留空則使用台灣當日日期。請選擇證交所有資料的開市日，假日或尚未公布資料的日期不會產生日報。
+
 ### 1. 推送 workflow 到 GitHub
 
 將專案及 `.github/workflows/daily-report.yml`、`.github/workflows/weekly-report.yml` 推送到 GitHub repository 的預設分支（以下範例使用 `main`）。在 GitHub 上確認 Actions 已啟用。

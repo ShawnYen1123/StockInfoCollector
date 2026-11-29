@@ -1,4 +1,5 @@
 from datetime import datetime, timezone, timedelta
+import re
 import requests
 import pandas as pd
 
@@ -7,13 +8,22 @@ def get_taipei_today() -> str:
     tz_taipei = timezone(timedelta(hours=8))
     return datetime.now(tz_taipei).strftime("%Y%m%d")
 
-def fetch_t86(date_str: str = None) -> pd.DataFrame:
+def fetch_t86(date_str: str | None = None) -> pd.DataFrame:
     """
     抓取證交所 T86 三大法人買賣超日報
     :param date_str: 格式為 YYYYMMDD，若無則預設為今天
     """
     if not date_str:
         date_str = get_taipei_today()
+    else:
+        date_str = date_str.strip()
+
+    if not re.fullmatch(r"\d{8}", date_str):
+        raise ValueError("日期格式錯誤，請使用 YYYYMMDD，例如 20261127。")
+    try:
+        datetime.strptime(date_str, "%Y%m%d")
+    except ValueError as exc:
+        raise ValueError("日期無效，請輸入有效的 YYYYMMDD 日期。") from exc
 
     url = "https://www.twse.com.tw/rwd/zh/fund/T86"
     params = {

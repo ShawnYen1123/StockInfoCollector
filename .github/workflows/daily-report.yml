@@ -2,6 +2,11 @@ name: Daily Institutional Trading Report
 
 on:
   workflow_dispatch:
+    inputs:
+      report_date:
+        description: "Report date in YYYYMMDD format; leave blank to use today"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -27,3 +32,4 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          REPORT_DATE: ${{ inputs.report_date }}
