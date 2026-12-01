@@ -133,6 +133,18 @@ cron.org 的 HTTP header 設定欄位請用來保存 GitHub Token；不要把 To
 
 在 GitHub repository 開啟 **Actions**，分別選擇日報與週報 workflow，使用 **Run workflow** 手動執行。確認工作成功且 Telegram 收到訊息後，再測試或啟用 cron.org 排程。非交易日或證交所尚未發布資料時，程式會依現有邏輯停止，不推送報告。
 
+### 401 Unauthorized 排錯
+
+若 cron.org 測試畫面顯示 `401 Unauthorized`，表示請求已送到 GitHub，但 Authorization 認證資訊遺失或無效：
+
+1. 確認 cron.org 的 Authorization 設定。若使用 Bearer 認證欄位，只填 GitHub Token；若手動填寫 Header，值需為 `Bearer <GitHub Token>`。
+2. 確認不要填成 `Bearer Bearer <Token>`，也不要在 Token 前後留下空白或換行。
+3. 確認 token 未過期，且對此 repository 有存取權；fine-grained PAT 需授予 **Actions: Read and write** 權限。
+4. 確認 Request URL 的 `OWNER/REPO` 是正確的 repository，Request body 使用 `{"ref":"main"}`。
+5. 如仍出現 401，重新建立 token 並更新 cron.org 的憑證欄位。
+
+GitHub API 無認證時預期會回傳 401；這不代表 workflow 本身損壞。workflow 已確認為 active，並可透過 GitHub Actions 頁面的 **Run workflow** 直接測試。
+
 ## 資料來源
 
 - 日報：TWSE T86 三大法人買賣超日報
